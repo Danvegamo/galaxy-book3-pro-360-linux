@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux on the Galaxy Book3 Pro 360</title>
+<meta name="description" content="Choose your distro and parts, copy the exact commands and estimate your battery time. Camera, battery, trackpad and desktop fixes for the Samsung Galaxy Book3 Pro 360.">
+<meta property="og:title" content="Linux on the Galaxy Book3 Pro 360">
+<meta property="og:description" content="Camera, battery, trackpad and desktop fixes, with commands for your distro.">
+<meta property="og:image" content="https://danvegamo.github.io/galaxy-book3-pro-360-linux/images/desktop.webp">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='3' width='14' height='9' rx='1.5' fill='%23B8512A'/%3E%3Crect y='12.5' width='16' height='1.5' rx='.7' fill='%23B8512A'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f7f4ee;--card:#fffdf9;--ink:#1f1d1b;--mut:#655f59;--line:#ddd6ca;--acc:#a8461f;--bar:#b8512a;--code:#efeae0;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#121110;--card:#1a1917;--ink:#f1ece6;--mut:#a39d96;--line:#35312d;--acc:#ee9470;--bar:#e8825a;--code:#0c0b0a;--on:#17110e}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header{max-width:980px;margin:auto;padding:0 20px}
+header{padding-top:56px}
+h1{font-size:clamp(30px,6vw,50px);line-height:1.1;margin:0 0 14px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+section{padding:52px 0 0}
+p{max-width:66ch;margin:0 0 16px}
+.mut{color:var(--mut)}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;margin:20px 0 28px}
+nav a{padding:6px 0}
+img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}
+legend,.lab{font-weight:600;padding:0;margin-bottom:8px;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative;border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts label:has(:checked){background:var(--bar);border-color:var(--bar);color:var(--on);font-weight:600}
+@media (prefers-color-scheme:light){.opts label:has(:checked){background:#a8461f;border-color:#a8461f}}
+.opts label:has(:focus-visible){outline:2px solid var(--acc);outline-offset:3px}
+.cmd{position:relative}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:16px;padding-top:52px;overflow:auto;margin:0;font:14px/1.7 ui-monospace,"JetBrains Mono","IBM Plex Mono",monospace}
+button{font:inherit;font-size:14px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 14px;min-height:36px;cursor:pointer}
+.cmd button{position:absolute;top:9px;right:9px}
+ul.notes{margin:16px 0 0;padding-left:20px}
+.notes li{margin-bottom:6px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+.calc label{display:block;margin-bottom:18px;font-weight:600}
+.calc output{font-weight:400;color:var(--mut);float:right}
+input[type=range]{width:100%;height:28px;accent-color:var(--bar);display:block}
+.big{font-size:clamp(44px,9vw,68px);font-weight:650;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rows{margin-top:26px;display:grid;gap:4px}
+.row{display:block;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:8px;font-size:15px}
+.row:hover{background:var(--code)}
+.row i{display:block;height:14px;background:var(--bar);border-radius:0 4px 4px 0}
+.row span{display:flex;align-items:center;gap:10px;margin-top:3px}
+.row b{white-space:nowrap}
+.cmp{position:relative;aspect-ratio:16/10;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--code)}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;border-radius:0}
+.cmp .top{clip-path:inset(0 0 0 var(--x,50%))}
+.cmp i{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:var(--bar)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+footer{max-width:980px;margin:56px auto 0;padding:24px 20px 48px;border-top:1px solid var(--line);color:var(--mut)}
+@media (max-width:720px){.calc{grid-template-columns:1fr}header{padding-top:32px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Linux on the Galaxy Book3 Pro 360</h1>
+<p>Fixes for the camera, battery and trackpad of the NP960QFG, and my KDE desktop if you want it. Choose what you need and copy the commands.</p>
+<nav aria-label="Sections"><a href="#install">Install</a><a href="#battery">Battery</a><a href="#desktop">Desktop</a><a href="#tested">Tested on</a><a href="#credits">Credits</a><a href="https://github.com/Danvegamo/galaxy-book3-pro-360-linux">Code on GitHub</a></nav>
+<img src="images/desktop.webp" width="2000" height="1250" alt="KDE Plasma with a floating top bar, a dock, the file manager and a terminal">
+</header>
+<main>
+<section id="install">
+<h2>Your commands</h2>
+<p class="mut">The first command only shows what would happen. The second one asks before each part.</p>
+<div class="card">
+<fieldset><legend>Laptop</legend><div class="opts" id="model">
+<label><input type="radio" name="m" value="mine" checked>Book3 Pro 360 (960QFG)</label>
+<label><input type="radio" name="m" value="other">Another one</label></div></fieldset>
+<fieldset><legend>Distro</legend><div class="opts" id="distro"></div></fieldset>
+<fieldset><legend>Parts</legend><div class="opts" id="parts"></div></fieldset>
+<div class="cmd"><button type="button" id="copy">Copy</button><pre tabindex="0" aria-label="Commands"><code id="out"></code></pre></div>
+<ul class="notes" id="notes" aria-live="polite"></ul>
+</div>
+</section>
+
+<section id="battery">
+<h2>How long would it last?</h2>
+<p>I measured the power, and the hours are a calculation. I haven't done a full discharge test. Move the sliders or choose one of my measurements.</p>
+<div class="card">
+<div class="calc">
+<div>
+<label>Power use <output id="wo" for="w"></output><input type="range" id="w" min="3" max="30" step="0.05" value="8.95"></label>
+<label>Battery now <output id="po" for="p"></output><input type="range" id="p" min="10" max="100" value="90"></label>
+<label>Full battery <output id="co" for="c"></output><input type="range" id="c" min="30" max="100" step="0.1" value="72.9"></label>
+</div>
+<div aria-live="polite"><div class="big" id="hrs"></div><p class="mut" id="det" style="margin-top:10px"></p></div>
+</div>
+<div class="rows" id="rows" role="group" aria-label="My measurements"></div>
+<p class="mut" style="margin:18px 0 0">Do you want your own number? Unplug the laptop and run <code>python3 power/battery-check.py</code>. It only reads, and it works without root.</p>
+</div>
+</section>
+
+<section id="desktop">
+<h2>The desktop</h2>
+<p>For any distro with KDE Plasma 6. It only changes your user, and <code>--undo</code> puts back what you had. Move the slider to compare it with Plasma as it comes.</p>
+<div class="cmp" id="cmp"><img src="images/before.webp" alt="Plasma with its default theme" loading="lazy"><img class="top" src="images/desktop-empty.webp" alt="The same desktop with my theme, top bar and dock" loading="lazy"><i></i></div>
+<input type="range" id="cx" min="0" max="100" value="50" aria-label="Compare before and after">
+<p style="margin-top:20px">The pill in the top bar shows battery and time left, CPU, RAM, watts, temperature, and download and upload speed. The numbers here are an example.</p>
+<img src="images/battery-pill.webp" width="1200" height="120" alt="The pill with example values" loading="lazy">
+<p style="margin-top:16px"><a href="https://github.com/Danvegamo/galaxy-book3-pro-360-linux/tree/main/desktop">Packages and instructions</a></p>
+</section>
+
+<section id="tested">
+<h2>Where I tested it</h2>
+<p>CachyOS is what I use on the real laptop. On the others I ran the installer in a clean container: it installed the packages, built the camera module and removed everything again.</p>
+<div class="tw"><table><thead><tr><th scope="col">Distro</th><th scope="col">Kernel headers</th><th scope="col">Installer and camera build</th><th scope="col">Real laptop</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+
+<section id="credits">
+<h2>Who did it first</h2>
+<p>Most of the hard work was done by other people. If you have another Galaxy Book, start with the first one.</p>
+<ul>
+<li><a href="https://github.com/Andycodeman/samsung-galaxy-book-linux-fixes">Andycodeman/samsung-galaxy-book-linux-fixes</a>: the 26 MHz fix for the camera. I added a rotation option and support for kernel 7.4.</li>
+<li><a href="https://github.com/joshuagrisham/samsung-galaxybook-extras">joshuagrisham/samsung-galaxybook-extras</a>: Samsung's power modes and charge limit, now in the kernel.</li>
+<li><a href="https://github.com/itAlex240/libfprint-egismoc-sdcp">itAlex240/libfprint-egismoc-sdcp</a>: the fingerprint driver.</li>
+<li>Intel and the Linux kernel: the original camera driver.</li>
+<li>Darkly, Klassy, Panel Colorizer, Papirus, Bibata and Inter: the desktop is built on them.</li>
+</ul>
+</section>
+</main>
+<footer>GPL-2.0, with no warranty. If you try it on another laptop, <a href="https://github.com/Danvegamo/galaxy-book3-pro-360-linux/issues/new/choose">tell me how it went</a>. David Vega, <a href="https://davidvega.org">davidvega.org</a></footer>
+<script>
+const $=i=>document.getElementById(i)
+const D=[["CachyOS","7.4.0","git","sudo pacman -S --needed git",1],["Arch Linux","7.3.11","git","sudo pacman -S --needed git"],["Fedora","7.3.11 (Fedora 45), 7.3.6 (Fedora 43)","git","sudo dnf install git"],["Debian","7.3.9 (testing)","git","sudo apt install git"],["Ubuntu","7.0.0 (26.04)","git","sudo apt install git"],["openSUSE","7.3.10 (Tumbleweed)","git","sudo zypper install git"],["Another",null]]
+const P=[["camera","Camera",1],["power","Power",1],["trackpad","Trackpad",1],["accents","Accents",0],["desktop","Desktop",0]]
+D.forEach((d,i)=>{$("distro").insertAdjacentHTML("beforeend",`<label><input type="radio" name="d" value="${i}" ${i?"":"checked"}>${d[0]}</label>`)
+ if(d[1])$("tb").insertAdjacentHTML("beforeend",`<tr><td>${d[0]}</td><td>${d[1]}</td><td>Yes</td><td>${d[4]?"Yes":"Not tested"}</td></tr>`)})
+P.forEach(p=>$("parts").insertAdjacentHTML("beforeend",`<label><input type="checkbox" value="${p[0]}" ${p[2]?"checked":""}>${p[1]}</label>`))
+function cmds(){
+ const d=D[document.querySelector("[name=d]:checked").value],other=document.querySelector("[name=m]:checked").value=="other"
+ const all=[...document.querySelectorAll("#parts input:checked")].map(x=>x.value),inst=all.filter(x=>x!="desktop"),hw=inst.filter(x=>x!="accents")
+ const L=[],N=[]
+ if(!all.length){$("out").textContent="# Choose at least one part";$("notes").innerHTML="";return}
+ if(d[3])L.push(d[3]);else N.push("Install git first. The installer tells you which packages you need, and you install them yourself.")
+ L.push("git clone https://github.com/Danvegamo/galaxy-book3-pro-360-linux","cd galaxy-book3-pro-360-linux")
+ if(inst.length){const a=(other&&hw.length?"--any-model ":"")+inst.join(" ");L.push("","./install.sh --dry-run "+a,"./install.sh "+a);N.push("To remove it: <code>./install.sh --undo "+inst.join(" ")+"</code>")}
+ if(all.includes("desktop")){L.push("","./desktop/apply.sh --panels");N.push("The desktop replaces your panels. Remove <code>--panels</code> to keep yours, or go back with <code>./desktop/apply.sh --undo</code>. Run it without sudo.")}
+ if(other&&hw.length)N.unshift("<b>These parts were made for the 960QFG.</b> <code>--any-model</code> skips the check, so read what each part does first. The camera only makes sense with an OV02C10 sensor.")
+ if(inst.includes("camera"))N.push("With Secure Boot on, you have to sign the camera module. Take a snapshot first.")
+ if(inst.includes("power"))N.push("The quiet mode uses <code>tuned</code>, which replaces power-profiles-daemon.")
+ if(!d[4]&&hw.length&&d[1])N.push("On "+d[0]+" I tested this in a container, not on the laptop.")
+ $("out").textContent=L.join("\n");$("notes").innerHTML=N.map(n=>`<li>${n}</li>`).join("")
+}
+document.querySelector("#install .card").addEventListener("change",cmds);cmds()
+$("copy").onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText($("out").textContent);b.textContent="Copied"}catch{const r=document.createRange();r.selectNodeContents($("out"));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Selected, press Ctrl+C"}setTimeout(()=>b.textContent="Copy",2000)}
+const W=[["Light use, power saver",7.2],["Normal days, average",8.95],["An app that never stops redrawing",11.6],["Copying files",14.9]]
+const fmt=h=>{const m=Math.round(h*60);return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")}
+function calc(){
+ const w=+$("w").value,p=+$("p").value,c=+$("c").value,wh=c*p/100
+ $("wo").textContent=w.toFixed(1)+" W";$("po").textContent=p+" %";$("co").textContent=c.toFixed(1)+" Wh"
+ $("hrs").textContent=fmt(wh/w);$("det").textContent=`${wh.toFixed(1)} Wh at ${w.toFixed(1)} W. About ${fmt(c/w)} from a full charge.`
+ const mx=wh/7.2
+ ;[...$("rows").children].forEach((r,i)=>{const h=wh/W[i][1];r.querySelector("i").style.width=100*h/mx+"%";r.querySelector("b").textContent=fmt(h)})
+}
+W.forEach(([n,w])=>{const b=document.createElement("button");b.type="button";b.className="row";b.innerHTML=`<i></i><span><b></b><span class="mut">${n}, ${w} W</span></span>`;b.onclick=()=>{$("w").value=w;calc()};$("rows").append(b)})
+;["w","p","c"].forEach(i=>$(i).oninput=calc);calc()
+$("cx").oninput=e=>$("cmp").style.setProperty("--x",e.target.value+"%")
+</script>
+</body>
+</html>

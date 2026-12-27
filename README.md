@@ -1,10 +1,53 @@
-# Linux on the Samsung Galaxy Book3 Pro 360 (NP960QFG)
+# Linux on the Samsung Galaxy Book3 Pro 360
 
-These are the drivers, settings and small tools I use to run CachyOS as the only system on my Galaxy Book3 Pro 360. They cover the camera, the battery, the trackpad, accents and the fingerprint reader.
+Drivers, power settings and small tools that make Linux work well on the Galaxy Book3 Pro 360 (NP960QFG): camera, battery, trackpad and accents. My KDE desktop is here too, if you want it.
 
-I tested this on one laptop. Other Galaxy Book models may need different values, so check your hardware first.
+![My desktop: KDE Plasma with a top bar, a dock, the file manager and a terminal](docs/images/desktop.webp)
 
-## My setup
+**[Open the interactive guide](https://danvegamo.github.io/galaxy-book3-pro-360-linux/)** to choose your distro and parts, copy the exact commands and estimate your battery time.
+
+[Quick start](#quick-start) · [What you get](#what-you-get) · [Distros](#distros) · [Battery](#battery) · [Desktop](#desktop) · [Other models](#other-galaxy-book-models) · [Credits](#credits)
+
+## Quick start
+
+```bash
+git clone https://github.com/Danvegamo/galaxy-book3-pro-360-linux
+cd galaxy-book3-pro-360-linux
+./install.sh --dry-run all    # shows every command, changes nothing
+./install.sh                  # asks which parts you want
+```
+
+The installer shows each command and asks before it runs it. To remove a part: `./install.sh --undo camera`.
+
+> [!IMPORTANT]
+> This changes kernel modules and power settings, and it comes with no warranty. Take a snapshot first. If Secure Boot is on, you also have to sign the camera module.
+
+## What you get
+
+| Part | What it fixes | Install | By hand |
+|---|---|---|---|
+| Camera | The kernel rejects its 26 MHz clock, and the image comes out upside down | `./install.sh camera` | [camera](camera/README.md) |
+| Power | Intel devices that never sleep, and the fan in power saver | `./install.sh power` | [power](power/README.md) |
+| Trackpad | Accidental touches on a very big trackpad, and cursor jumps while typing | `./install.sh trackpad` | [trackpad](trackpad/README.md) |
+| Accents | Hold a letter and tap Space to get `á`, `ñ` or `ü`. Works on any laptop | `./install.sh accents` | [quick-accent](quick-accent/README.md) |
+| Fingerprint | The reader needs a patched library | Only by hand | [fingerprint](fingerprint/README.md) |
+| Desktop | Colors, bars and a pill with battery and network speed | `desktop/apply.sh` | [desktop](desktop/README.md) |
+
+The touch screen, the S Pen, the speakers and Samsung's four power modes already work with a recent kernel. You don't need anything from here for those.
+
+<details>
+<summary><b>What doesn't work yet, and what I haven't tested</b></summary>
+
+- The fan speed can't be read.
+- The CPU rarely reaches its deepest sleep states (C8 and C10). I don't know why yet.
+- The fingerprint reader is detected, but I haven't tested enrolling and logging in again after my last changes.
+- I haven't measured battery drain during sleep or tested S Pen pressure.
+- I haven't started the laptop with kernel 7.4.0-6 yet. The camera module does build for it.
+
+</details>
+
+<details>
+<summary><b>My exact setup and hardware IDs, so you can compare</b></summary>
 
 | Part | Detail |
 |---|---|
@@ -14,9 +57,7 @@ I tested this on one laptop. Other Galaxy Book models may need different values,
 | Kernels | linux-cachyos 7.4.0, linux-cachyos-lts 6.18.68 |
 | Disk | btrfs on LUKS, Limine, snapper snapshots |
 | Power | tuned 2.29.0 with tuned-ppd, thermald 2.5.13, intel-lpmd 0.1.2 |
-| Camera | libcamera 0.7.2, pipewire-libcamera 1.6.12 |
-
-Hardware IDs, so you can compare:
+| Camera software | libcamera 0.7.2, pipewire-libcamera 1.6.12 |
 
 | Device | ID |
 |---|---|
@@ -25,167 +66,108 @@ Hardware IDs, so you can compare:
 | Wi-Fi | `8086:51f1` |
 | Audio (ALC298) | `8086:51ca`, SSID `144d:c1ca` |
 | Trackpad | `IMG4100:00 4D49:4150` |
-| Touch screen / S Pen | `GXTP7936` / `WCOM016A` |
+| Touch screen and S Pen | `GXTP7936` and `WCOM016A` |
 | Fingerprint reader | `1c7a:05a1` |
 
-## What works
+</details>
 
-- **With no changes:** the kernel detects the touch screen and the S Pen, and applies its own speaker fix for this model. Samsung's four power modes are there too.
-- **With the files in this repo:** camera, quieter power saver, trackpad zones, no cursor jumps while typing, and accents.
-- **Partly checked:** the fingerprint reader is detected with a patched library. I haven't tested enrolling and logging in again after my last changes.
-- **Not working:** the fan speed can't be read. The CPU also rarely reaches its deepest sleep states (C8/C10), and I don't know why yet.
-- **Not tested:** battery drain during sleep, S Pen pressure, and a boot with the newest 7.4.0-6 kernel. The camera module does build for it.
+## Distros
 
-Get the files first. All the commands below run from this folder:
+I use CachyOS every day, and that's the only one I've tested on the real laptop. For the others I ran the installer in a clean container: it installed the packages, built the camera module, and removed everything again.
 
-```bash
-git clone https://github.com/Danvegamo/galaxy-book3-pro-360-linux
-cd galaxy-book3-pro-360-linux
-```
+| Distro | Kernel headers used | Installer and camera build | On the real laptop |
+|---|---|---|---|
+| CachyOS | 7.4.0 | Yes | Yes |
+| Arch Linux | 7.3.11 | Yes | Not tested |
+| Fedora 45 | 7.3.11 | Yes | Not tested |
+| Fedora 43 | 7.3.6 | Yes | Not tested |
+| Debian testing | 7.3.9 | Yes | Not tested |
+| Ubuntu 26.04 | 7.0.0 | Yes | Not tested |
+| openSUSE Tumbleweed | 7.3.10 | Yes | Not tested |
 
-## Camera
+On other distros the installer tells you which packages you need. It doesn't support Fedora Silverblue or Bazzite, because their system is read-only.
 
-The kernel driver only accepts a 19.2 MHz clock, and this laptop gives the sensor 26 MHz. You have this problem if you see:
+## Battery
 
-```
-ov02c10 i2c-OVTI02C1:00: error -EINVAL: external clock 26000000 is not supported
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/battery-dark.svg">
+  <img src="docs/images/battery-light.svg" width="640" alt="Hours from 90 % to empty: light use 9.1, normal days 7.3, an app that never stops redrawing 5.7, copying files 4.4">
+</picture>
 
-The 26 MHz fix comes from [samsung-galaxy-book-linux-fixes](https://github.com/Andycodeman/samsung-galaxy-book-linux-fixes). I added two things: a `rotation` option, because the sensor is mounted upside down here, and support for kernel 7.4. You can see only my changes in [`changes-from-upstream-fix.patch`](camera/changes-from-upstream-fix.patch).
+In a normal week I get about 7 hours from 90 %, and about 9 with light use. I calculated these hours from the power I measured, and I haven't done a full discharge test. The battery holds 72.9 Wh after 338 cycles.
 
-You need `dkms`, your kernel headers, `libcamera`, `libcamera-tools` and `pipewire-libcamera`. If Secure Boot is on, you also have to sign the module.
+The biggest difference came from apps that never rest. With one window redrawing all the time, the battery would last more than three hours less than with light use. I didn't measure each setting alone, so I can't say how much each one saves.
 
-```bash
-sudo cp -r camera/ov02c10-1.0 /usr/src/
-sudo dkms install ov02c10/1.0
-sudo install -Dm644 camera/ov02c10.conf /etc/modprobe.d/ov02c10.conf
-sudo install -Dm644 camera/ov02c10.yaml /etc/libcamera/ipa/simple/ov02c10.yaml
-install -Dm644 camera/50-camera-names.conf ~/.config/wireplumber/wireplumber.conf.d/50-camera-names.conf
-sudo modprobe -r ov02c10; sudo modprobe ov02c10
-systemctl --user restart wireplumber
-cam -l
-```
-
-`cam -l` should list one internal front camera. In Brave or Chrome, turn on `chrome://flags/#enable-webrtc-pipewire-camera` if the camera doesn't show up.
-
-After each kernel update, run `dkms status`. Kernel 7.4 broke this module once, and pacman only showed a warning.
-
-To undo it: `sudo dkms remove ov02c10/1.0 --all`, delete the files you copied, and restart.
-
-## Battery and heat
-
-| Situation | Power use |
-|---|---|
-| Light use, power saver, 40 % brightness | median 7.2 W (5.9 to 8.8) |
-| Quiet moments | 3.8 to 6.3 W |
-| One app redrawing its window all the time | up to 11.6 W |
-| Copying files | 14.9 W |
-
-The first row is a short sample of 55 seconds. My battery holds 72.9 Wh of its original 73.9 Wh, after 337 cycles, and I stop charging at 90 %. At 7.2 W that works out to about 9 hours. That's a calculation, I haven't done a full discharge test.
-
-I didn't measure each change alone, so I can't tell you how many watts each one saves. The biggest difference I measured came from apps that never stop working: one window redrawing all the time took it to 11.6 W.
-
-**1. Let Intel devices sleep.** This turns on runtime power management for the built-in Intel devices. It doesn't touch the NVMe drive.
+To measure your own laptop, unplug it and run:
 
 ```bash
-sudo install -m644 power/60-intel-runtime-pm.rules /etc/udev/rules.d/
+python3 power/battery-check.py
 ```
 
-**2. Use Samsung's quiet mode for power saver.** There's an [open report](https://github.com/joshuagrisham/samsung-galaxybook-extras/issues/95) for this same model: going from `low-power` to `balanced` can leave the fan off, and the CPU gets to 92 °C. I haven't seen it on mine, but this profile avoids that switch. It needs `tuned` and `tuned-ppd`, which replace power-profiles-daemon.
+The settings and the numbers are in [power](power/README.md).
+
+## Desktop
+
+![The pill: battery and time left, CPU, RAM, watts, temperature, download and upload speed](docs/images/battery-pill.webp)
+
+It works on any distro with KDE Plasma 6. It only changes your user, it never asks for sudo, and `--undo` restores what you had.
 
 ```bash
-sudo install -Dm644 power/samsung-quiet/tuned.conf /etc/tuned/profiles/samsung-quiet/tuned.conf
-sudo cp /etc/tuned/ppd.conf /etc/tuned/ppd.conf.original
-sudo sed -i 's/^power-saver=.*/power-saver=samsung-quiet/' /etc/tuned/ppd.conf
-sudo systemctl restart tuned tuned-ppd
+cd desktop
+./apply.sh             # colors, icons, font and the pill
+./apply.sh --panels    # also replaces your panels with my top bar and dock
+./apply.sh --undo
 ```
 
-**3. Keep the CPU at 28 W in long tasks.** It sets the sustained limit (PL1) at boot and after sleep. Short bursts can still go higher. It only matters under heavy load.
+<details>
+<summary><b>More pictures</b></summary>
 
-```bash
-sudo install -m644 power/cpu-power-limit.service /etc/systemd/system/
-sudo systemctl enable --now cpu-power-limit
-```
+Before, with Plasma as it comes:
 
-**4. Stop charging at 90 %.** KDE has this in System Settings, in the power section. To check it: `cat /sys/class/power_supply/*/charge_control_end_threshold`.
+![Plasma with its default theme](docs/images/before.webp)
 
-To undo 1 to 3: delete the udev rule, restore `ppd.conf.original`, disable `cpu-power-limit`, and restart.
+After:
 
-## Trackpad
+![Empty desktop with the top bar and the dock](docs/images/desktop-empty.webp)
 
-This laptop has a very big trackpad, so accidental touches are easy. This small service filters them:
+The menu:
 
-- The right half of the bottom strip is right click, with a tap or a press.
-- A still tap on the top or side edges is ignored.
-- New touches are ignored while you type.
-- Two-finger scroll and gestures work as usual.
+![Application menu](docs/images/launcher.webp)
 
-It needs `python-evdev`. It reads the keyboard only to know when you press a key. It doesn't store what you type, and the service has no network access.
+The colors in System Settings:
 
-```bash
-sudo install -Dm644 trackpad/trackpad_zones.py /usr/local/lib/trackpad-zones/trackpad_zones.py
-sudo install -m644 trackpad/trackpad-zones.json /etc/trackpad-zones.json
-sudo install -m644 trackpad/trackpad-zones.service /etc/systemd/system/
-sudo systemctl enable --now trackpad-zones
-```
+![System Settings with the color scheme](docs/images/colors.webp)
 
-Sizes are in millimeters in `/etc/trackpad-zones.json`. Restart the service after you change them. If you have another trackpad, change `TOUCHPAD` at the top of the script. To go back to normal: `sudo systemctl disable --now trackpad-zones`.
+</details>
 
-### If the cursor jumps while you type
+These pictures come from a clean demo session, and the numbers in the pill are an example. The packages it uses are in [desktop](desktop/README.md).
 
-Check if you use a tool that creates a virtual keyboard, like a key remapper. libinput pauses the trackpad when you type on the built-in keyboard, but it can treat a virtual one as an external USB keyboard. Then the pause never happens.
+## Other Galaxy Book models
 
-That was my problem. The fix was one argument, so the virtual keyboard says it's internal:
+Start with [samsung-galaxy-book-linux-fixes](https://github.com/Andycodeman/samsung-galaxy-book-linux-fixes). It covers many more models than mine, with fixes for speakers and webcam.
 
-```python
-UInput(name=NAME, bustype=e.BUS_I8042)
-```
+My installer stops if your laptop isn't a 960QFG, except for the accents. `--any-model` skips that check, but read what each part does first. The rotation, the trackpad sizes and the 28 W limit are for this laptop.
 
-If you can't change the tool, add this to `/etc/libinput/local-overrides.quirks` with the name of your virtual keyboard, then log out and in:
+If you try it on another model or distro, [tell me how it went](https://github.com/Danvegamo/galaxy-book3-pro-360-linux/issues/new/choose).
 
-```ini
-[Virtual keyboard is internal]
-MatchUdevType=keyboard
-MatchName=your virtual keyboard name
-AttrKeyboardIntegration=internal
-```
+## Credits
 
-## Accents with the space bar
+Most of the hard work here was done by other people first.
 
-I write in Spanish and English on a US keyboard, and I missed Quick Accent from PowerToys. Hold a letter and tap Space: `a` becomes `á`, then `à`, then `ä`. It also does `ñ`, `¿` and `¡`.
+| Project | What I use from it | What I added |
+|---|---|---|
+| Linux kernel, Intel | The `ov02c10` camera driver | |
+| [Andycodeman/samsung-galaxy-book-linux-fixes](https://github.com/Andycodeman/samsung-galaxy-book-linux-fixes) | The 26 MHz clock fix for that driver | A `rotation` option and support for kernel 7.4 |
+| [joshuagrisham/samsung-galaxybook-extras](https://github.com/joshuagrisham/samsung-galaxybook-extras) | Samsung's power modes and charge limit, now in the kernel | A profile that uses the quiet mode for power saver |
+| [itAlex240/libfprint-egismoc-sdcp](https://github.com/itAlex240/libfprint-egismoc-sdcp) | The fingerprint driver | |
+| Darkly, Klassy, Panel Colorizer, Papirus, Bibata, Inter | The desktop is built on them | Colors, layout, pill and wallpaper |
 
-It needs `python-evdev` and the keyboard layout *English (US, intl., with AltGr dead keys)*. This program grabs your keyboards and has to see every key to work. It doesn't save anything and has no network access, but read the code before you install it.
+Andycodeman's repo also has its own fix for the upside-down camera (`ipu-bridge-fix`). It corrects the rotation in another kernel module. Mine does it inside the camera driver, so you only need one of the two.
 
-```bash
-sudo install -Dm644 quick-accent/quick-accent.py /usr/local/lib/quick-accent.py
-sudo install -m644 quick-accent/quick-accent.service /etc/systemd/system/
-sudo systemctl enable --now quick-accent
-```
+I wrote the trackpad service, the accents tool, the pill, the installer and this guide with help from Claude.
 
-There's an optional mode where left Alt works like Command on a Mac for copy and paste. It's off by default, and you can turn it on in the service file.
+## License
 
-## Fingerprint reader
-
-The reader (`1c7a:05a1`) needs SDCP support that my distro's libfprint doesn't have. I built [libfprint-egismoc-sdcp](https://github.com/itAlex240/libfprint-egismoc-sdcp) at commit `3042c86`, put the library in `/opt/libfprint-sdcp/lib`, and pointed only fprintd to it:
-
-```bash
-sudo install -Dm644 fingerprint/sdcp.conf /etc/systemd/system/fprintd.service.d/sdcp.conf
-sudo systemctl daemon-reload
-sudo systemctl restart fprintd
-fprintd-enroll
-```
-
-I don't include the compiled library here. It's third-party code that handles your login and your distro won't update it, so review it and build it yourself. To undo it, delete `sdcp.conf` and run the second and third commands again.
-
-## Credits and license
-
-- `ov02c10.c` is the Linux kernel driver (Intel), with the 26 MHz fix from [Andycodeman/samsung-galaxy-book-linux-fixes](https://github.com/Andycodeman/samsung-galaxy-book-linux-fixes) and my changes.
-- The Samsung power modes come from [Joshua Grisham](https://github.com/joshuagrisham/samsung-galaxybook-extras)'s driver, now in the kernel.
-- The fingerprint driver is by [itAlex240](https://github.com/itAlex240/libfprint-egismoc-sdcp).
-- I wrote the scripts and this guide with help from Claude.
-
-Everything is GPL-2.0, except `camera/ov02c10.yaml`, which is CC0-1.0. There's no warranty: these files change kernel modules and power settings, so have a snapshot ready.
-
-If something is different on your Galaxy Book, open an issue with your model and the output of `lspci -nn`. Remove serial numbers first.
+GPL-2.0, except `camera/ov02c10.yaml`, which is CC0-1.0. See [LICENSE](LICENSE).
 
 David Vega, [davidvega.org](https://davidvega.org)

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 262" role="img" aria-labelledby="t" font-family="Inter,system-ui,-apple-system,Segoe UI,sans-serif"><title id="t">Hours from 90 % to empty: Light use, power saver 9.1, Normal days, average 7.3, An app that never stops redrawing 5.7, Copying files 4.4</title>
+<text x="0" y="16" fill="#1f1d1b" font-size="15" font-weight="600">Hours from 90 % to empty</text>
+<text x="0" y="50" fill="#1f1d1b" font-size="13">Light use, power saver <tspan fill="#6b6661">(7.2 W)</tspan></text>
+<path d="M0 58h506.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-506.2z" fill="#B8512A"/>
+<text x="520.2" y="71" fill="#1f1d1b" font-size="14" font-weight="600">9.1 h</text>
+<text x="0" y="104" fill="#1f1d1b" font-size="13">Normal days, average <tspan fill="#6b6661">(8.95 W)</tspan></text>
+<path d="M0 112h406.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-406.5z" fill="#B8512A"/>
+<text x="420.5" y="125" fill="#1f1d1b" font-size="14" font-weight="600">7.3 h</text>
+<text x="0" y="158" fill="#1f1d1b" font-size="13">An app that never stops redrawing <tspan fill="#6b6661">(11.6 W)</tspan></text>
+<path d="M0 166h312.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-312.7z" fill="#B8512A"/>
+<text x="326.7" y="179" fill="#1f1d1b" font-size="14" font-weight="600">5.7 h</text>
+<text x="0" y="212" fill="#1f1d1b" font-size="13">Copying files <tspan fill="#6b6661">(14.9 W)</tspan></text>
+<path d="M0 220h242.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-242.6z" fill="#B8512A"/>
+<text x="256.6" y="233" fill="#1f1d1b" font-size="14" font-weight="600">4.4 h</text>
+</svg>

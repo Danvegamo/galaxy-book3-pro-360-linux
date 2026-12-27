@@ -1,0 +1,41 @@
+name: How it went on my laptop
+description: Tell me if it worked on your model and distro
+title: "[model, distro]: "
+body:
+  - type: markdown
+    attributes:
+      value: Remove serial numbers, your user name and network addresses before you paste anything.
+  - type: input
+    id: model
+    attributes:
+      label: Laptop model
+      description: "Run: cat /sys/class/dmi/id/product_name"
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes:
+      label: Distro and kernel
+      placeholder: Fedora 45, 7.3.11
+    validations: { required: true }
+  - type: checkboxes
+    id: parts
+    attributes:
+      label: Parts you tried
+      options:
+        - label: Camera
+        - label: Power
+        - label: Trackpad
+        - label: Accents
+        - label: Fingerprint
+        - label: Desktop
+  - type: textarea
+    id: result
+    attributes:
+      label: What worked and what didn't
+    validations: { required: true }
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output
+      description: "Useful for the camera: dkms status, cam -l, and sudo dmesg | grep ov02c10"
+      render: text

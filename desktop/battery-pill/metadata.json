@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "David Vega" }],
+        "Category": "System Information",
+        "Description": "Battery time left, CPU, RAM, watts, temperature and network speed in one pill",
+        "Icon": "battery-good",
+        "Id": "org.davidvega.batterypill",
+        "License": "GPL-2.0",
+        "Name": "Battery Pill",
+        "Version": "1.1.0",
+        "Website": "https://github.com/Danvegamo/galaxy-book3-pro-360-linux"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
