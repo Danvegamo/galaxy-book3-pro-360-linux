@@ -40,7 +40,7 @@ The touch screen, the S Pen, the speakers and Samsung's four power modes already
 
 - The fan speed can't be read.
 - The CPU rarely reaches its deepest sleep states (C8 and C10). I don't know why yet.
-- The fingerprint reader is detected, but I haven't tested enrolling and logging in again after my last changes.
+- The fingerprint reader forgot my finger after I used Windows, so I have to enroll it again. [What to do](fingerprint/README.md#it-stopped-recognizing-my-finger).
 - I haven't measured battery drain during sleep or tested S Pen pressure.
 - I haven't started the laptop with kernel 7.4.0-6 yet. The camera module does build for it.
 
