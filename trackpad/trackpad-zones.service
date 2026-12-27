@@ -1,0 +1,18 @@
+[Unit]
+Description=Trackpad zones
+StartLimitIntervalSec=60
+StartLimitBurst=10
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/trackpad-zones/trackpad_zones.py
+Restart=on-failure
+RestartSec=2
+Nice=-10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+
+[Install]
+WantedBy=multi-user.target

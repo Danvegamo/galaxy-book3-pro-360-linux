@@ -1,0 +1,22 @@
+[Unit]
+Description=Quick Accent (hold a letter + Space)
+After=systemd-udevd.service
+
+[Service]
+# Hold time before Space gives an accent (default 300 ms).
+Environment=QA_HOLD_MS=180
+# Uncomment for left Alt + C/V/X/Z/A/S as copy, paste, etc.
+#Environment=QA_CMD_LAYER=1
+ExecStart=/usr/bin/python3 -I /usr/local/lib/quick-accent.py
+Restart=on-failure
+RestartSec=2
+Nice=-5
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateNetwork=yes
+DeviceAllow=/dev/uinput rw
+DeviceAllow=char-input rw
+
+[Install]
+WantedBy=multi-user.target

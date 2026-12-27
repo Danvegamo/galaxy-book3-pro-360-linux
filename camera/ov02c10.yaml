@@ -1,0 +1,20 @@
+# /etc/libcamera/ipa/simple/ov02c10.yaml
+# Color profile for the OV02C10. Black level 64/1023, saturation 1.5, whites unchanged.
+# Tuned by eye under warm light. It is not a lab calibration.
+# SPDX-License-Identifier: CC0-1.0
+%YAML 1.1
+---
+version: 1
+algorithms:
+  - BlackLevel:
+      blackLevel: 4096
+  - Awb:
+  - Ccm:
+      ccms:
+        - ct: 6500
+          ccm: [ 1.3505, -0.2935, -0.0570,
+                 -0.1495, 1.2065, -0.0570,
+                 -0.1495, -0.2935, 1.4430 ]
+  - Adjust:
+  - Agc:
+...

@@ -1,0 +1,10 @@
+[Unit]
+Description=Sustained CPU power limit (PL1 28 W, 28 s window)
+After=thermald.service suspend.target hibernate.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'R=/sys/class/powercap/intel-rapl:0; echo 28000000 > $R/constraint_0_time_window_us; echo 28000000 > $R/constraint_0_power_limit_uw'
+
+[Install]
+WantedBy=multi-user.target suspend.target hibernate.target

@@ -1,0 +1,3 @@
+# /etc/udev/rules.d/60-intel-runtime-pm.rules
+# Lets the built-in Intel PCI devices (Wi-Fi, sensors...) sleep when idle. The NVMe drive is not touched.
+ACTION=="add|bind", SUBSYSTEM=="pci", ATTR{vendor}=="0x8086", ATTR{power/control}="auto"

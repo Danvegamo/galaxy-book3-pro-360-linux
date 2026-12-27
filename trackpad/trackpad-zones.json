@@ -1,0 +1,12 @@
+{
+  "right_from": 0.5,
+  "right_height_mm": 28,
+  "edge_top_mm": 7,
+  "edge_side_mm": 6,
+  "move_right_mm": 1.0,
+  "move_edge_mm": 3.0,
+  "tap_max_ms": 250,
+  "key_ms": 250,
+  "typing_ms": 600,
+  "move_typing_mm": 5.0
+}

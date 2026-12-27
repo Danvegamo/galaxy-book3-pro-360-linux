@@ -1,0 +1,62 @@
+--- a/ov02c10.c
++++ b/ov02c10.c
+@@ -177,6 +177,14 @@
+ MODULE_PARM_DESC(max_exp,
+ 	"Cap the exposure ceiling in sensor lines, independent of frame rate. 0 = no cap (default). Diagnostic for the bright-light white-out, see issue #71.");
+ 
++/*
++ * Galaxy Book3 Pro 360 (NP960QFG): the sensor is mounted upside down but the firmware
++ * reports 0 degrees. Reporting 180 makes libcamera flip the image itself.
++ */
++static int rotation = -1;
++module_param(rotation, int, 0444);
++MODULE_PARM_DESC(rotation, "Override the reported mounting rotation (0 or 180). -1 = firmware value.");
++
+ /* Apply the max_exp cap to a computed exposure ceiling. */
+ static s64 ov02c10_cap_exposure(s64 exposure_max)
+ {
+@@ -614,16 +622,16 @@
+ 
+ 	case V4L2_CID_HFLIP:
+ 		cci_write(ov02c10->regmap, OV02C10_ISP_X_WIN_CONTROL,
+-			  ctrl->val ? 2 : 1, &ret);
++			  (ctrl->val ^ (rotation == 180)) ? 2 : 1, &ret);
+ 		cci_update_bits(ov02c10->regmap, OV02C10_ROTATE_CONTROL,
+-				BIT(3), ctrl->val ? 0 : BIT(3), &ret);
++				BIT(3), (ctrl->val ^ (rotation == 180)) ? 0 : BIT(3), &ret);
+ 		break;
+ 
+ 	case V4L2_CID_VFLIP:
+ 		cci_write(ov02c10->regmap, OV02C10_ISP_Y_WIN_CONTROL,
+-			  ctrl->val ? 2 : 1, &ret);
++			  (ctrl->val ^ (rotation == 180)) ? 2 : 1, &ret);
+ 		cci_update_bits(ov02c10->regmap, OV02C10_ROTATE_CONTROL,
+-				BIT(4), ctrl->val << 4, &ret);
++				BIT(4), (ctrl->val ^ (rotation == 180)) << 4, &ret);
+ 		break;
+ 
+ 	default:
+@@ -776,6 +784,13 @@
+ 	ret = v4l2_fwnode_device_parse(ov02c10->dev, &props);
+ 	if (ret)
+ 		return ret;
++	/*
++	 * rotation=180: the driver turns the image itself (see HFLIP/VFLIP) and
++	 * reports an upright sensor. libcamera resets both flips to 0 whenever
++	 * any program lists the cameras, which turned running streams over.
++	 */
++	if (rotation == 0 || rotation == 180)
++		props.rotation = 0;
+ 
+ 	v4l2_ctrl_new_fwnode_properties(ctrl_hdlr, &ov02c10_ctrl_ops, &props);
+ 
+@@ -949,6 +964,9 @@
+ }
+ 
+ static int ov02c10_set_format(struct v4l2_subdev *sd,
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 4, 0)
++			      const struct v4l2_subdev_client_info *ci,
++#endif
+ 			      struct v4l2_subdev_state *sd_state,
+ 			      struct v4l2_subdev_format *fmt)
+ {
