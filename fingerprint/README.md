@@ -28,7 +28,7 @@ journalctl -u fprintd | grep -i storage
 
 If the list is empty and the log says `Print was not found on the devices storage`, enroll again with `fingerprint/enroll.sh`.
 
-- **You still have Windows on the laptop:** this happened to me right after using Windows, with the SDCP library already installed. I think Windows Hello cleared the reader, but I haven't repeated it to be sure.
+- **You still have Windows on the laptop:** this happened to me right after using Windows, with the SDCP library already installed. I think Windows Hello cleared the reader, but I haven't repeated it to be sure. I enrolled again with `enroll.sh` on 27 December 2026, and the finger unlocks the KDE lock screen.
 - **It happens right after every enroll:** fprintd is using a library without SDCP. `systemctl show fprintd -p Environment` must show `/opt/libfprint-sdcp/lib`.
 
 ## Another way to install it
