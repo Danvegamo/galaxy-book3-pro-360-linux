@@ -16,7 +16,9 @@ systemctl show fprintd -p Environment | grep -q sdcp ||
   say "Warning: fprintd is not using the SDCP library. The reader will probably forget the finger. See fingerprint/README.md."
 
 say "1 of 3 - Enrolling $finger"
-echo "Touch the reader and lift, about 10 times. Move the finger a little each time."
+echo "First your password: a window asks for it and closes after about 25 seconds."
+echo "Then touch the reader and lift, about 10 times. Move the finger a little each time."
+[ -t 0 ] && read -rp "Press Enter when you are ready. "
 fprintd-enroll -f "$finger" "$me" || fail "The finger was not enrolled. If it says 'duplicate', run: fprintd-delete $me"
 
 say "2 of 3 - Checking it"
