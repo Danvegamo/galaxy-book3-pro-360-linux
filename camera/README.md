@@ -27,6 +27,8 @@ cam -l
 
 `cam -l` should list one internal front camera. In Brave or Chrome, turn on `chrome://flags/#enable-webrtc-pipewire-camera` if the camera doesn't show up.
 
-After each kernel update, run `dkms status`. Kernel 7.4 broke this module once, and pacman only showed a warning.
+I use this module on kernel 7.4.0-6 and the picture comes up the right way. After each kernel update, run `dkms status`. Kernel 7.4 broke this module once, and pacman only showed a warning.
+
+The picture is grainy indoors. The optional [clean camera](clean-camera/README.md) removes most of the grain and gives 720p at 30 fps.
 
 To undo it: `sudo dkms remove ov02c10/1.0 --all`, delete the files you copied, and restart.

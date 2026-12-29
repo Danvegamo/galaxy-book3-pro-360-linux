@@ -42,7 +42,7 @@ The touch screen, the S Pen, the speakers and Samsung's four power modes already
 - The CPU rarely reaches its deepest sleep states (C8 and C10). I don't know why yet.
 - The fingerprint reader works and unlocks the screen, but it forgot my finger once, right after I used Windows. [What to do](fingerprint/README.md#it-stopped-recognizing-my-finger).
 - I haven't measured battery drain during sleep or tested S Pen pressure.
-- I haven't started the laptop with kernel 7.4.0-6 yet. The camera module does build for it.
+- The clean camera hasn't been tested in a real video call, or when the laptop sleeps during a call.
 
 </details>
 

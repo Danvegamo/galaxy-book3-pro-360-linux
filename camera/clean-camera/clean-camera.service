@@ -1,0 +1,15 @@
+[Unit]
+Description=Clean camera: the built-in camera with less grain, for video calls
+PartOf=graphical-session.target
+After=graphical-session.target wireplumber.service pipewire.service
+
+[Service]
+# Strength and sharpness, from 0 to 1. The real camera is on only while an application uses this one.
+ExecStart=%h/.local/bin/clean-camera 1 0.5
+Environment=OMP_NUM_THREADS=2 OMP_WAIT_POLICY=passive
+Restart=always
+RestartSec=3
+MemoryMax=300M
+
+[Install]
+WantedBy=graphical-session.target
